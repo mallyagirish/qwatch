@@ -1,0 +1,37 @@
+# qwatch example configuration. Copy to qwatch.conf and edit.
+# Format: one "key = value" per line, '#' starts a comment.
+
+# How often to sample all processes, in milliseconds.
+interval_ms = 1000
+
+# A process counts as "over threshold" on a sample when its CPU use
+# (percent of one core) reaches this, OR its resident memory reaches
+# mem_threshold. Either one alone is enough to start the clock.
+cpu_threshold_pct = 90
+
+# Resident-memory threshold. Plain number = KiB, or use a K/M/G
+# suffix: 524288, 512M, 1G. 0 disables the memory check.
+mem_threshold = 0
+
+# How many consecutive over-threshold samples before the process is
+# declared a runaway and an event is emitted. This is what separates
+# "the system is busy" from "this process is stuck".
+sustain_samples = 5
+
+# How many consecutive back-under-threshold samples before a runaway
+# is declared cleared.
+clear_samples = 3
+
+# Stop runaway processes (SIGTERM, then SIGKILL after term_grace_ms).
+# Off by default: watching is safe, killing is a decision.
+enforce = off
+term_grace_ms = 2000
+
+# Event log, JSON lines. "-" writes to stdout.
+log_file = qwatch.jsonl
+
+# Optional name filters. If watch is set, only these process names
+# are watched. ignore always wins. Names are the executable names
+# (comm), matched exactly.
+# watch = vllm, inference-server
+# ignore = qwatch

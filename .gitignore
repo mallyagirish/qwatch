@@ -1,0 +1,7 @@
+*.o
+/qwatch
+/qwatch-report
+/hog
+/test-qwatch
+*.jsonl
+.DS_Store

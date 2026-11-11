@@ -1,0 +1,41 @@
+.TH QWATCH-REPORT 1 "November 2026" "qwatch" "User Commands"
+.SH NAME
+qwatch-report \- summarise a qwatch event log
+.SH SYNOPSIS
+.B qwatch-report
+[\fB\-v\fR]
+[\fIlogfile ...\fR]
+.SH DESCRIPTION
+.B qwatch-report
+is the host half of qwatch. The target writes compact JSON-lines
+events; this tool, run on the developer's machine, turns them into a
+readable incident summary: which processes ran away, when they were
+detected, how the incident ended (cleared on its own, exited, or was
+terminated by the watchdog), peak CPU and memory, and the total time
+spent in a runaway state.
+.PP
+With no file arguments it reads
+.IR qwatch.jsonl .
+Multiple files are aggregated into one summary. The parser is
+deliberately forgiving \- it extracts the fields it knows and ignores
+the rest \- so logs written by older or newer qwatch builds still
+summarise.
+.SH OPTIONS
+.TP
+.B \-v
+List every event in the log in compact human-readable form before
+the summary.
+.SH EXAMPLES
+.nf
+$ qwatch-report qwatch.jsonl
+
+2 incident(s), 1 watchdog session(s)
+
+INCIDENTS
+  hog (pid 8123)
+    detected  2026-11-11T20:15:04Z
+    outcome   terminated after 0m 03s flagged as runaway
+    peak cpu  101.3%   peak rss  162.4 MiB
+.fi
+.SH SEE ALSO
+.BR qwatch (1)

@@ -1,0 +1,119 @@
+.TH QWATCH 1 "November 2026" "qwatch" "User Commands"
+.SH NAME
+qwatch \- tiny process watchdog for embedded targets
+.SH SYNOPSIS
+.B qwatch
+[\fB\-c\fR \fIconfig\fR]
+[\fB\-o\fR \fIlogfile\fR]
+[\fB\-\-enforce\fR|\fB\-\-no\-enforce\fR]
+[\fB\-n\fR \fIrounds\fR]
+[\fB\-v\fR]
+.SH DESCRIPTION
+.B qwatch
+samples every process on the system at a fixed interval and detects
+runaway processes: a process whose CPU use or resident memory stays
+over a configurable threshold for a configurable number of
+consecutive samples. Detection events are appended to a JSON-lines
+log for host-side analysis with
+.BR qwatch-report (1).
+.PP
+The sustained-breach requirement is the point of the tool. Short CPU
+spikes are normal on an embedded target; a process that is
+.I still
+hot several samples later is a fault worth recording, and, with
+.BR \-\-enforce ,
+worth stopping.
+.PP
+CPU use is reported as a percentage of one core, so a single-threaded
+process spinning flat out reads about 100. Memory is resident set
+size (on QNX, the sum of mapped segment sizes; see PORTING.md).
+.SH OPTIONS
+.TP
+.BI \-c " config"
+Read configuration from
+.IR config .
+Without this option, built-in defaults apply.
+.TP
+.BI \-o " logfile"
+Write events to
+.I logfile
+instead of the configured path. Use
+.B \-
+for stdout.
+.TP
+.B \-\-enforce
+Terminate runaway processes: SIGTERM first, SIGKILL after the
+configured grace period. Overrides the config file.
+.TP
+.B \-\-no\-enforce
+Never terminate processes, whatever the config file says.
+.TP
+.BI \-n " rounds"
+Exit after
+.I rounds
+scan rounds. The default, 0, runs until SIGINT or SIGTERM.
+.TP
+.B \-v
+Echo each event to stderr as well as to the log.
+.SH CONFIGURATION
+The config file is a flat list of
+.I key = value
+lines; # starts a comment. Keys:
+.TP
+.B interval_ms
+Scan interval in milliseconds (default 1000).
+.TP
+.B cpu_threshold_pct
+CPU threshold, percent of one core (default 90).
+.TP
+.B mem_threshold
+Resident-memory threshold: a plain number is KiB, or use a K/M/G
+suffix such as 512M (default 0 = memory check off).
+.TP
+.B sustain_samples
+Consecutive over-threshold samples before a process is declared a
+runaway (default 5).
+.TP
+.B clear_samples
+Consecutive back-under samples before a runaway is declared cleared
+(default 3).
+.TP
+.B enforce
+on/off (default off).
+.TP
+.B term_grace_ms
+Delay between SIGTERM and SIGKILL when enforcing (default 2000).
+.TP
+.B log_file
+Event log path, or - for stdout (default qwatch.jsonl).
+.TP
+.B watch
+Comma-separated process names. If set, only these are watched.
+.TP
+.B ignore
+Comma-separated process names that are never watched. Wins over
+.BR watch .
+.SH EVENTS
+One JSON object per line. Event types:
+.BR watchdog_started ,
+.BR watchdog_stopped ,
+.BR runaway_detected ,
+.BR runaway_cleared ,
+.BR process_exited
+(exited while runaway), and
+.BR action_taken
+(enforcement). Each event carries an ISO-8601 UTC timestamp; process
+events add pid, name, current and peak CPU and memory, and which
+threshold was breached.
+.SH SIGNALS
+SIGINT and SIGTERM stop the watchdog cleanly after writing a
+.B watchdog_stopped
+event.
+.SH EXIT STATUS
+0 on a clean stop, 1 on a runtime failure, 2 on bad arguments or an
+unreadable config file.
+.SH FILES
+.I qwatch.conf.example
+\- annotated example configuration.
+.SH SEE ALSO
+.BR qwatch-report (1)
