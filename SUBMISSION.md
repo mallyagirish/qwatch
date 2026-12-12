@@ -125,20 +125,20 @@ JSON Lines
 
 ## What remains before submitting
 
-- [ ] **Girish:** create the free QNX Everywhere account and install
-      SDP 8.0 (qnx.software — the account step is the only part that
-      cannot be prepared in advance).
+- [x] **Girish:** create the free QNX Everywhere account and install
+      SDP 8.0. Done Dec 11, 2026.
 - [ ] **Girish:** join the hackathon on Devpost (qnx.devpost.com)
       with his own account.
-- [ ] Build with the SDP: `source qnxsdp-env.sh && make qnx`; work
-      through the VERIFY list in PORTING.md and fix whatever the
-      compiler/target flags (this is the one genuinely unknown
-      quantity in the project — the QNX backend is written from
-      documentation and has not been compiled yet).
-- [ ] Boot the QEMU x86_64 image, run the demo scenario on QNX,
-      confirm the CPU numbers against `pidin` (PORTING.md step 6).
-- [ ] Record the demo video per the outline above; upload to
-      YouTube as public. No third-party trademarks or music.
+- [x] Build with the SDP: `source qnxsdp-env.sh && make qnx`.
+      Done Dec 11, 2026; two fixes landed in src/os_qnx.c
+      (DCMD_PROC_MAPINFO is an output-array devctl — the original
+      segment-walking loop hung on target).
+- [x] Boot the QEMU x86_64 image, run the demo scenario on QNX,
+      confirm the CPU numbers against `pidin`. Done Dec 11, 2026:
+      watch-only detection and --enforce termination both verified.
+- [x] Record the demo video per the outline above (2:28).
+- [ ] Upload the demo video to YouTube as public. No third-party
+      trademarks or music.
 - [ ] Publish the repository (GitHub/GitLab/Bitbucket), public, with
       the MIT LICENSE at the top level (already in the repo) so the
       license is detectable on the repo page.

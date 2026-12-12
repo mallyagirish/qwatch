@@ -5,3 +5,10 @@
 /test-qwatch
 *.jsonl
 .DS_Store
+/qwatch-nto
+/qwatch-report-nto
+/hog-nto
+/qemu-image/
+/qemu-run-log.txt
+/qwatch-demo.mp4
+/qwatch-demo-notes.md

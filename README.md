@@ -129,13 +129,13 @@ your QEMU image (or onto the target), write a config, and run:
 ./qwatch-nto -c qwatch.conf -v
 ```
 
-**Status, honestly:** the portable core and the Linux backend are
-built and tested (82 unit checks, plus the end-to-end demo). The QNX
-backend is written against the documented procfs/devctl interfaces
-but has not been compiled yet — it is waiting on an SDP install.
-PORTING.md lists every assumption to verify on target, in order.
-The code you flag in review is exactly the code that will run; there
-is no second, secret QNX version.
+**Status:** the portable core and the Linux backend are built and
+tested (82 unit checks, plus the end-to-end demo). The QNX backend
+builds with SDP 8.0 and has been run end to end on QNX 8.0 under
+QEMU (x86_64): watch-only detection of a CPU hog, cross-checked
+against `pidin`, and `--enforce` termination, both summarised by
+`qwatch-report`. PORTING.md documents the backend design and the
+assumptions that were verified on target.
 
 ## Usage
 

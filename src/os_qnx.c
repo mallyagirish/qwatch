@@ -43,6 +43,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -117,24 +118,39 @@ static int cpu_time_ns(int as_fd, unsigned long long *out)
     return 0;
 }
 
-/* Sum of mapped segment sizes, in KiB. Approximation of RSS. */
+/* Sum of mapped segment sizes, in KiB. Approximation of RSS.
+ * DCMD_PROC_MAPINFO is __DIOF: the buffer is an output array of
+ * procfs_mapinfo entries (one per segment), and the devctl info
+ * value returns how many entries were filled. Seeding vaddr and
+ * walking segment-by-segment does not work -- the input is never
+ * passed to the kernel, so every call returns the first segment. */
 static int mapped_kb(int as_fd, unsigned long *out)
 {
-    procfs_mapinfo mi;
-    uintptr_t addr = 0;
+    size_t cap = 256;
+    procfs_mapinfo *mi;
     unsigned long long total = 0;
+    int count = 0;
+    int i;
 
     for (;;) {
-        memset(&mi, 0, sizeof mi);
-        mi.iaddr = addr;
-        if (devctl(as_fd, DCMD_PROC_MAPINFO, &mi, sizeof mi,
-                   NULL) != 0)
+        mi = malloc(cap * sizeof *mi);
+        if (!mi)
+            return -1;
+        if (devctl(as_fd, DCMD_PROC_MAPINFO, mi,
+                   (int)(cap * sizeof *mi), &count) != 0) {
+            free(mi);
+            return -1;
+        }
+        if (count < (int)cap)
             break;
-        if (mi.size == 0)
-            break;
-        total += (unsigned long long)mi.size;
-        addr = mi.iaddr + mi.size;
+        free(mi);
+        cap *= 2;
+        if (cap > 65536)
+            return -1;
     }
+    for (i = 0; i < count; i++)
+        total += (unsigned long long)mi[i].size;
+    free(mi);
     *out = (unsigned long)(total / 1024);
     return 0;
 }
